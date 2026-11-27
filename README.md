@@ -44,6 +44,26 @@ npm run deploy                            # 部署到 Cloudflare 边缘
 
 部署完成会输出 `https://oa-gateway.<你的子域>.workers.dev`，用 `curl <地址>/health` 验证。
 
+## 本地开发
+
+```bash
+cp .dev.vars.example .dev.vars   # 填入真实凭证（已被 .gitignore 忽略）
+npm run db:init:local             # 本地 D1 建表
+npm run dev                       # wrangler dev，本地 http://localhost:8787
+```
+
+## CI 自动部署（可选）
+
+仓库自带 `.github/workflows/deploy.yml`：push 到 `main` 时自动「类型检查 → 测试 → 建表 → 部署」。
+启用需在 GitHub 仓库 **Settings → Secrets and variables → Actions** 添加：
+
+| Secret | 说明 |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token，模板选 **Edit Cloudflare Workers** |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 控制台右侧的 Account ID |
+
+> 用 Deploy to Cloudflare 按钮部署时会自动配好这两项。
+
 > 本地调试用 `npm run dev`（`wrangler dev`），它是本地模拟，**不会**部署到线上。
 
 ## 环境变量

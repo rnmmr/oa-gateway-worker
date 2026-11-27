@@ -1,0 +1,24 @@
+# 本地开发用（wrangler dev 读取）
+# 复制为 .dev.vars 后填写真实值，.dev.vars 已在 .gitignore 中
+OA_API_TOKEN="dev-token"
+
+# 飞书（推荐，无 IP 白名单限制）
+OA_FEISHU_APP_ID=""
+OA_FEISHU_APP_SECRET=""
+OA_FEISHU_ENCRYPT_KEY=""
+OA_FEISHU_VERIFICATION_TOKEN=""
+
+# 企业微信（需固定出口 IP，Worker 不适用，除非自建代理）
+# OA_WECOM_CORP_ID=""
+# OA_WECOM_AGENT_ID=""
+# OA_WECOM_SECRET=""
+# OA_WECOM_TOKEN=""
+# OA_WECOM_AES_KEY=""
+
+# 钉钉（发送需固定 IP，同上）
+# OA_DINGTALK_APP_KEY=""
+# OA_DINGTALK_APP_SECRET=""
+# OA_DINGTALK_AGENT_ID=""
+
+# 可选
+# OA_DEFAULT_TTL_MS="1800000"

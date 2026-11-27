@@ -1,41 +1,60 @@
-name: Deploy to Cloudflare Workers
+name: CI & Deploy
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  # ── 质量门禁：类型检查 + 单测 ──────────────────
+  test:
     runs-on: ubuntu-latest
-    name: Build & Deploy
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
+          cache: npm
+      - run: npm ci
       - name: Type check
-        run: npx tsc --noEmit
-
+        run: npm run check
       - name: Test
         run: npm test
 
-      - name: Apply D1 schema
+  # ── 部署：仅 main 分支 push 时执行 ──────────────
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # 首次部署 D1 尚不存在，建表会失败 → 允许失败，后续部署会创建 D1
+      - name: Apply D1 schema (best effort)
+        continue-on-error: true
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: d1 execute oa-gateway --remote --file=./worker-schema.sql
 
-      - name: Deploy Worker
+      - name: Deploy
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
+
+      # 部署后再建表（此时 D1 已存在，schema 幂等）
+      - name: Ensure D1 schema applied
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 execute oa-gateway --remote --file=./worker-schema.sql
