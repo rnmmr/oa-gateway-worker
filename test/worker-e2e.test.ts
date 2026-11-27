@@ -7,10 +7,8 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { Miniflare } from "miniflare";
 import { build } from "esbuild";
-import { readFile } from "node:fs/promises";
-import { mkdtemp } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { mkdir } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS oa (
@@ -32,8 +30,12 @@ let mf: Miniflare;
 let bundlePath: string;
 
 before(async () => {
-  const dir = await mkdtemp(join(tmpdir(), "oa-worker-"));
-  bundlePath = join(dir, "worker.mjs");
+  // 注意：bundle 必须落在项目目录内。CI 上 workerd 有沙箱限制
+  // （can't use ".." to break out of starting directory），
+  // 用系统临时目录会启动失败。
+  const outDir = resolve(process.cwd(), "dist", "test");
+  await mkdir(outDir, { recursive: true });
+  bundlePath = join(outDir, "worker.mjs");
   await build({
     entryPoints: ["src/worker/index.ts"],
     bundle: true,
