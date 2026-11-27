@@ -19,14 +19,10 @@
 
 ### 第 1 步：把本库推到 GitHub
 
-本目录还不是 git 仓库，先在 GitHub 建一个 public 仓库（例如 `oa-gateway-worker`），然后：
+本目录**已是 git 仓库**（已含首次提交）。只需在 GitHub 建一个 **public** 空仓库（名 `oa-gateway-worker`，不要勾选 README/.gitignore 初始化），然后：
 
 ```bash
 cd D:\Project\OA-Gateway-worker
-git init
-git add .
-git commit -m "init OA Gateway worker"
-git branch -M main
 git remote add origin https://github.com/rnmmr/oa-gateway-worker.git
 git push -u origin main
 ```
