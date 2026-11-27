@@ -1,0 +1,27 @@
+{
+  "name": "oa-gateway-worker",
+  "version": "0.1.0",
+  "description": "OA Gateway — Cloudflare Worker 部署版（D1 + Durable Objects WS + KV + Queue，无 Node 依赖）",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+      "build": "esbuild src/worker/index.ts --bundle --format=esm --outfile=dist/worker/index.mjs --external:node:*",
+      "check": "tsc --noEmit",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+      "db:init": "wrangler d1 execute oa-gateway --remote --file=./worker-schema.sql",
+      "db:init:local": "wrangler d1 execute oa-gateway --local --file=./worker-schema.sql",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261117.1",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,67 @@
+# OA Gateway — Cloudflare Worker 版
+# 两种部署方式：
+#   1. 一键部署（推荐）：把本库推到 GitHub 后点 README 里的 Deploy to Cloudflare 按钮
+#      自动创建 D1/KV/DO 并回填 ID，无需任何本地环境
+#   2. wrangler CLI：npm run deploy（需本地登录）
+# 数据库初始化：npm run db:init（一键部署用户可在部署页把 deploy 命令设为：
+#   npx wrangler d1 execute oa-gateway --remote --file=./worker-schema.sql && npx wrangler deploy）
+
+name = "oa-gateway"
+main = "src/worker/index.ts"
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ── D1：持久化（一键部署会自动创建并回填 database_id）──
+[[d1_databases]]
+binding = "DB"
+database_name = "oa-gateway"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+
+# ── KV：平台 token 缓存（一键部署会自动创建并回填 id）──
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_YOUR_KV_ID"
+
+# ── Durable Object：OA 会话（WS + 精确超时）───────
+[[durable_objects.bindings]]
+name = "OA_SESSION"
+class_name = "OaSession"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["OaSession"]
+
+# ── Queue：发送失败重试（可选，取消注释并重绑后生效）──
+# [[queues.producers]]
+# binding = "SEND_QUEUE"
+# queue = "oa-send-retry"
+#
+# [[queues.consumers]]
+# queue = "oa-send-retry"
+# max_batch_size = 10
+# max_retries = 3
+
+# ── Cron：兜底过期清扫 ────────────────────────────
+[triggers]
+crons = ["*/5 * * * *"]
+
+# ── 环境变量（非敏感）────────────────────────────
+# 注意：没有设 OA_APP_BASE_URL —— 服务端自动用实际请求域名（url.origin），
+# 一键部署后回调 URL 自动指向 yyy.xxx.workers.dev，无需配置。
+[vars]
+OA_API_TOKEN = "dev-token"
+OA_DEFAULT_TTL_MS = "1800000"
+
+# 敏感凭证用 secret：
+# npx wrangler secret put OA_FEISHU_APP_ID
+# npx wrangler secret put OA_FEISHU_APP_SECRET
+# npx wrangler secret put OA_FEISHU_ENCRYPT_KEY
+# npx wrangler secret put OA_FEISHU_VERIFICATION_TOKEN
+# npx wrangler secret put OA_WECOM_CORP_ID
+# npx wrangler secret put OA_WECOM_AGENT_ID
+# npx wrangler secret put OA_WECOM_SECRET
+# npx wrangler secret put OA_WECOM_TOKEN
+# npx wrangler secret put OA_WECOM_AES_KEY
+# npx wrangler secret put OA_DINGTALK_APP_KEY
+# npx wrangler secret put OA_DINGTALK_APP_SECRET
+# npx wrangler secret put OA_DINGTALK_AGENT_ID
