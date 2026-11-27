@@ -98,12 +98,12 @@ src/
 ### 客户端订阅结果
 
 ```ts
-// 方式一：SDK 自动选端点（推荐）
+// 方式一：SDK 自动选端点（SDK 在主库 OA-Gateway/sdk，可复制或发布后引入）
 import { OAClient } from "./sdk/index.js";
 const client = new OAClient({ baseUrl: "https://<worker>", apiToken });
 const result = await client.wait(oaId); // 自动走 DO WS / 或轮询兜底
 
-// 方式二：原生 WebSocket 直连 DO
+// 方式二：原生 WebSocket 直连 DO（无需 SDK）
 const ws = new WebSocket(`wss://<worker>/api/v1/oa/${oaId}/ws`);
 ws.onmessage = (e) => {
   const msg = JSON.parse(e.data);
