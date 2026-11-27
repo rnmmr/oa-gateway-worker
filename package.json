@@ -5,12 +5,12 @@
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
-      "build": "esbuild src/worker/index.ts --bundle --format=esm --outfile=dist/worker/index.mjs --external:node:*",
-      "check": "tsc --noEmit",
+    "build": "esbuild src/worker/index.ts --bundle --format=esm --outfile=dist/worker/index.mjs --external:node:*",
+    "check": "tsc --noEmit",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-      "db:init": "wrangler d1 execute oa-gateway --remote --file=./worker-schema.sql",
-      "db:init:local": "wrangler d1 execute oa-gateway --local --file=./worker-schema.sql",
+    "db:init": "wrangler d1 execute oa-gateway --remote --file=./worker-schema.sql",
+    "db:init:local": "wrangler d1 execute oa-gateway --local --file=./worker-schema.sql",
     "test": "tsx --test test/*.test.ts"
   },
   "keywords": [],
@@ -22,6 +22,7 @@
     "esbuild": "^0.28.2",
     "miniflare": "^4.20260730.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.0"
   }
 }
