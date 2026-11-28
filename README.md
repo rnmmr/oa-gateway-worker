@@ -52,19 +52,17 @@ npm run db:init:local             # 本地 D1 建表
 npm run dev                       # wrangler dev，本地 http://localhost:8787
 ```
 
-## CI 自动部署（可选）
+## CI（仅质量门禁）
 
-仓库自带 `.github/workflows/deploy.yml`：push 到 `main` 时自动「类型检查 → 测试 → 建表 → 部署」。
-启用需在 GitHub 仓库 **Settings → Secrets and variables → Actions** 添加：
+仓库自带 `.github/workflows/ci.yml`，在 push / PR 时运行：
 
-| Secret | 说明 |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token，模板选 **Edit Cloudflare Workers** |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 控制台右侧的 Account ID |
+- `npm run check` —— TypeScript 类型检查
+- `npm test` —— 19 项测试（D1 存储 8 + Worker e2e 11）
 
-> 用 Deploy to Cloudflare 按钮部署时会自动配好这两项。
+**不需要配置任何 secret**。
 
-> 本地调试用 `npm run dev`（`wrangler dev`），它是本地模拟，**不会**部署到线上。
+> 注意：CI **不负责部署**。部署由 [Deploy to Cloudflare 按钮](#方式一一键部署deploy-to-cloudflare-按钮-最推荐)
+> 或本地 `npm run deploy` 完成。不要再加部署 job——会与 Workers Builds 重复部署并互相竞争。
 
 ## 环境变量
 
