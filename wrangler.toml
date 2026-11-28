@@ -9,7 +9,6 @@
 name = "oa-gateway"
 main = "src/worker/index.ts"
 compatibility_date = "2025-01-01"
-compatibility_flags = ["nodejs_compat"]
 
 # ── D1：持久化（一键部署会自动创建并回填 database_id）──
 [[d1_databases]]

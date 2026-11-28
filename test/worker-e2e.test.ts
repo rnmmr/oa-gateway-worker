@@ -52,8 +52,7 @@ before(async () => {
     kvNamespaces: ["KV"],
     durableObjects: { OA_SESSION: "OaSession" },
     compatibilityDate: "2025-01-01",
-    compatibilityFlags: ["nodejs_compat"],
-    bindings: {
+        bindings: {
       OA_API_TOKEN: "test-token",
       OA_APP_BASE_URL: "https://test.local",
     },
