@@ -131,6 +131,51 @@ npx wrangler d1 execute oa-gateway --remote --file=./worker-schema.sql
 
 ## 常见问题
 
+### 「无法获取存储库内容」/ Unable to fetch repository contents
+
+这是 Cloudflare 侧去 GitHub 读取仓库内容失败，**跟仓库代码无关**（用浏览器能打开仓库就说明仓库本身没问题）。
+
+按以下顺序排查：
+
+**1. GitHub App 的仓库授权范围没包含这个仓库（最常见）**
+
+Cloudflare 用的是 **Cloudflare Workers and Pages** 这个 GitHub App 去读仓库，而不是匿名访问。
+
+- 仓库是 **public**：OAuth 授权默认能读全部公开仓库，这里基本不会出问题
+- 仓库是 **private**：必须显式在 App 的 Repository access 里勾上，否则就是这里报错
+- 仓库属于**组织**：组织可能限制了第三方 App 的访问，或者 OAuth 授权没含组织
+
+查看/修改入口：
+
+- 个人账号：https://github.com/settings/installations
+- 组织账号：`https://github.com/organizations/<组织名>/settings/installations`
+- 找到 **Cloudflare Workers and Pages** → **Configure** → 在 **Repository access** 里勾上 `oa-gateway-worker`（或选 All repositories）→ **Save**
+
+**2. 授权改了但 Cloudflare 侧还缓存着旧列表**
+
+回到 Cloudflare Dashboard，断开 Git 连接后重连：
+`Workers & Pages` → 对应项目 → `Settings` → `Build` → `Disconnect` → 再重新连接仓库。
+
+**3. GitHub App 安装被挂起**
+
+同上入口，翻到页面底部，若显示 **Unsuspend** 就点一下。
+
+**4. 组织开启了第三方应用访问限制**
+
+GitHub 组织 → `Settings` → `Third-party Access` → `GitHub Apps` → 找到 Cloudflare → `Configure`，
+更新 Repository access 后 Save，再回 Cloudflare 重连。
+
+**5. 仓库刚创建，列表还没刷新**
+
+等 1–2 分钟后刷新部署页；或直接断开重连（见第 2 步）。
+
+**6. 仓库 URL 带了多余后缀**
+
+必须是 `https://github.com/<owner>/<repo>`，不要带 `.git`、不要带分支路径。
+如果项目在子目录里，用 `https://github.com/<owner>/<repo>/tree/<branch>/<subdir>`。
+
+---
+
 | 现象 | 原因/解决 |
 | --- | --- |
 | deploy 报 `bindings.D1` 缺 id | 没把 `npx wrangler d1 create` 返回的 `database_id` 填进 wrangler.toml（一键部署会自动填） |
